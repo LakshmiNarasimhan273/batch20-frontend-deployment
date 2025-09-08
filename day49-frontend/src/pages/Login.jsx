@@ -1,32 +1,41 @@
 import React, { useState } from 'react'
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Link } from 'react-router-dom';
 import axios from "axios";
 import { baseUrl } from '../api';
+import { jwtDecode } from "jwt-decode";
 
 function Login() {
 
-  const[form, setForm] = useState({
+  const [form, setForm] = useState({
     email: "",
     password: "",
   });
-  const[error, setError] = useState("");
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setForm({...form, [e.target.name]: e.target.value});
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   // login api call
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try{
+    try {
       // http://localhost:8080/auth/login
       const res = await axios.post(`${baseUrl}/auth/login`, form);
       localStorage.setItem("token", res.data.token);
-      navigate("/home");
-    }catch(err){
+
+      const decoded = jwtDecode(res.data.token);
+
+      if(decoded.role === "seller"){
+        navigate("/dashboard")
+      }else if (decoded.role === "buyer"){
+        navigate("/home");
+      }
+
+    } catch (err) {
       setError("Invalid credentials");
     }
   }
